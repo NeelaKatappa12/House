@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rajwada Mobile-Ready Matrix</title>
+    <style>
+        :root {
+            --bg-color: #f5f2eb;
+            --panel-bg: #ffffff;
+            --text-main: #3a322d;
+            --accent: #2b4c59;
+            --border: #e3ded5;
+            --danger: #c94a4a;
+            --success: #3d8c61;
+            --pool: #b2d2db;
+            --lock-bg: #f0ede6;
+        }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; 
+            background: var(--bg-color); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding: 20px 10px; 
+            box-sizing: border-box;
+        }
+        *, *::before, *::after { box-sizing: inherit; }
+        
+        .header { 
+            text-align: center; 
+            margin-bottom: 20px; 
+            padding-bottom: 15px; 
+            border-bottom: 2px dashed #bfa17a;
+        }
+        .header h1 { margin: 0 0 10px 0; text-transform: uppercase; font-size: 20px;}
+        
+        .toggle-btn { 
+            padding: 10px 20px; 
+            font-size: 13px; 
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer; 
+            background: var(--text-main); 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            transition: 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+        .toggle-btn:hover { background: #52473f; }
+        
+        .workspace { 
+            display: flex; 
+            gap: 20px; 
+            justify-content: center; 
+            align-items: flex-start; 
+            flex-wrap: wrap; 
+        }
+        
+        .panel { 
+            background: var(--panel-bg); 
+            border: 1px solid var(--border); 
+            border-radius: 12px; 
+            padding: 15px; 
+            width: 100%; 
+            max-width: 540px; /* Mobile responsive fix */
+            box-shadow: 0 8px 25px rgba(58,50,45,0.06); 
+        }
+        
+        h2 { 
+            text-align: center; 
+            margin-top: 0; 
+            border-bottom: 1px solid var(--border); 
+            padding-bottom: 10px; 
+            color: var(--text-main);
+            font-size: 18px;
+        }
+        
+        h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #777;
+            margin: 15px 0 10px 0;
+            border-bottom: 1px solid #f0ede6;
+            padding-bottom: 5px;
+        }
+        
+        .control-group { margin-bottom: 15px; }
+        .global-controls { background: #faf9f6; padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 20px;}
+        
+        label { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: 600; 
+            font-size: 11px; 
+            margin-bottom: 8px; 
+        }
+        label span { color: var(--accent); }
+        
+        input[type=range] { 
+            width: 100%; 
+            accent-color: var(--text-main);
+            cursor: pointer; 
+            touch-action: manipulation; /* Better for mobile touch */
+        }
+        
+        .room-controls-container {
+            max-height: 250px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .room-controls-container::-webkit-scrollbar { width: 4px; }
+        .room-controls-container::-webkit-scrollbar-track { background: #f1ece1; border-radius: 4px; }
+        .room-controls-container::-webkit-scrollbar-thumb { background: #bfa17a; border-radius: 4px; }
+
+        .room-row {
+            display: grid;
+            grid-template-columns: 1fr 30px;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 5px;
+            border-bottom: 1px dashed var(--border);
+            transition: background 0.2s;
+        }
+        .room-row.locked {
+            background: var(--lock-bg);
+            border-radius: 6px;
+            border-bottom: none;
+            margin-bottom: 2px;
+        }
+        .room-slider-col { flex-grow: 1; }
+        .room-lock-col {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lock-checkbox {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--danger);
+        }
+        
+        canvas { 
+            display: block; 
+            margin: 20px auto 0 auto; 
+            background: #fff; 
+            border-radius: 4px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04); 
+            border: 1px solid var(--border);
+            width: 100%; /* Mobile responsive fix */
+            max-width: 500px;
+            height: auto;
+            aspect-ratio: 1 / 1;
+        }
+        
+        .report { 
+            padding: 12px; 
+            border-radius: 6px; 
+            font-size: 11px; 
+            margin-top: 15px; 
+            line-height: 1.4;
+        }
+        .report.danger { background: #fdf2f2; border: 1px solid #fbd5d5; }
+        .report.success { background: #f3faf7; border: 1px solid #def7ec; }
+        .report h4 { margin: 0 0 8px 0; font-size: 13px; text-transform: uppercase; }
+        .report .danger-text { color: var(--danger); font-weight: bold; }
+        .report .success-text { color: var(--success); font-weight: bold; }
+        
+        .report-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding-top: 10px;
+        }
+        
+        /* Mobile specific stacking for tiny screens */
+        @media (max-width: 400px) {
+            .report-grid { grid-template-columns: 1fr; }
+        }
+
+        .report-grid div {
+            background: rgba(255,255,255,0.5);
+            padding: 8px;
+            border-radius: 4px;
+        }
+        .report-grid strong { display: block; color: #555; font-size: 9px; text-transform: uppercase; }
+        .report-grid span { font-size: 13px; font-weight: bold; color: var(--text-main); }
+        
+        .winner-banner {
+            display: none;
+            width: 100%;
+            max-width: 1105px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+            background: var(--text-main);
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .winner-banner.active { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Rajwada Mobile Matrix</h1>
+    <button id="viewToggle" class="toggle-btn">Split Screen: Compare</button>
+</div>
+
+<div id="winnerBanner" class="winner-banner"></div>
+
+<div class="workspace">
+    <div class="panel" id="panelA">
+        <h2>Design A</h2>
+        
+        <div class="global-controls">
+            <h3>Global Dimensions</h3>
+            <div class="control-group">
+                <label>Total Ground Footprint: <span id="val-area-A">4500</span> sq ft</label>
+                <input type="range" id="rng-area-A" min="4000" max="10000" step="100" value="4500">
+            </div>
+            <div class="control-group">
+                <label>Verandah/Lobby Width: <span id="val-lobby-A">10</span> ft</label>
+                <input type="range" id="rng-lobby-A" min="6" max="18" step="0.5" value="10">
+            </div>
+            <div class="control-group">
+                <label>Central Pool Diameter: <span id="val-pool-A">30</span> ft</label>
+                <input type="range" id="rng-pool-A" min="15" max="50" step="1" value="30">
+            </div>
+            <div class="control-group">
+                <label>Masonry Wall Thickness: <span id="val-wall-A">2.0</span> ft</label>
+                <input type="range" id="rng-wall-A" min="1.5" max="4.0" step="0.5" value="2.0">
+            </div>
+        </div>
+
+        <h3>Individual Room Controls (Inner Width)</h3>
+        <div class="room-controls-container" id="room-controls-A"></div>
+        
+        <div id="report-A" class="report"></div>
+        
+        <canvas id="canvasA" width="500" height="500"></canvas>
+    </div>
+
+    <div class="panel" id="panelB" style="display: none;">
+        <h2>Design B</h2>
+        
+        <div class="global-controls">
+            <h3>Global Dimensions</h3>
+            <div class="control-group">
+                <label>Total Ground Footprint: <span id="val-area-B">6000</span> sq ft</label>
+                <input type="range" id="rng-area-B" min="4000" max="10000" step="100" value="6000">
+            </div>
+            <div class="control-group">
+                <label>Verandah/Lobby Width: <span id="val-lobby-B">9</span> ft</label>
+                <input type="range" id="rng-lobby-B" min="6" max="18" step="0.5" value="9">
+            </div>
+            <div class="control-group">
+                <label>Central Pool Diameter: <span id="val-pool-B">26</span> ft</label>
+                <input type="range" id="rng-pool-B" min="15" max="50" step="1" value="26">
+            </div>
+            <div class="control-group">
+                <label>Masonry Wall Thickness: <span id="val-wall-B">2.5</span> ft</label>
+                <input type="range" id="rng-wall-B" min="1.5" max="4.0" step="0.5" value="2.5">
+            </div>
+        </div>
+
+        <h3>Individual Room Controls (Inner Width)</h3>
+        <div class="room-controls-container" id="room-controls-B"></div>
+
+        <div id="report-B" class="report"></div>
+        <canvas id="canvasB" width="500" height="500"></canvas>
+    </div>
+</div>
+
+<script>
+    const MIN_DEPTH = 16.0;
+
+    const roomBlueprint = [
+        { id: 'r1', name: "BEDROOM 1", defaultW: 12 }, 
+        { id: 'r2', name: "BEDROOM 2", defaultW: 12 },
+        { id: 'r3', name: "LARGE GUEST ROOM", defaultW: 20 },
+        { id: 'r4', name: "BEDROOM 3", defaultW: 12 },
+        { id: 'r5', name: "BATHROOM", defaultW: 8 }, 
+        { id: 'r6', name: "ENTRANCE FOYER", defaultW: 10 }, 
+        { id: 'r7', name: "KITCHEN", defaultW: 12 }, 
+        { id: 'r8', name: "BEDROOM 4", defaultW: 12 },
+        { id: 'r9', name: "GYM", defaultW: 18 },
+        { id: 'r10', name: "BEDROOM 5", defaultW: 12 }
+    ];
+
+    let isCompare = false;
+    
+    document.getElementById('viewToggle').addEventListener('click', (e) => {
+        isCompare = !isCompare;
+        document.getElementById('panelB').style.display = isCompare ? 'block' : 'none';
+        e.target.innerText = isCompare ? 'Switch to Single Mode' : 'Split Screen: Compare';
+        render();
+    });
+
+    const generateRoomControls = (panelId) => {
+        const container = document.getElementById(`room-controls-${panelId}`);
+        let html = '';
+        roomBlueprint.forEach((room) => {
+            html += `
+                <div class="room-row" id="row-${panelId}-${room.id}">
+                    <div class="room-slider-col">
+                        <label>${room.name} <span id="val-${panelId}-${room.id}">${room.defaultW} ft</span></label>
+                        <input type="range" class="room-slider-${panelId}" data-room="${room.id}" min="4" max="40" step="0.5" value="${room.defaultW}">
+                    </div>
+                    <div class="room-lock-col">
+                        <input type="checkbox" class="lock-checkbox lock-${panelId}" data-room="${room.id}" title="Lock width"> 🔒
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    };
+
+    generateRoomControls('A');
+    generateRoomControls('B');
+
+    document.querySelectorAll('.lock-checkbox').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            const panelId = e.target.classList.contains('lock-A') ? 'A' : 'B';
+            const roomId = e.target.dataset.room;
+            const row = document.getElementById(`row-${panelId}-${roomId}`);
+            if(e.target.checked) row.classList.add('locked');
+            else row.classList.remove('locked');
+            render();
+        });
+    });
+
+    const getGlobalVals = (id) => ({
+        area: parseFloat(document.getElementById(`rng-area-${id}`).value),
+        pool: parseFloat(document.getElementById(`rng-pool-${id}`).value),
+        lobby: parseFloat(document.getElementById(`rng-lobby-${id}`).value),
+        wall: parseFloat(document.getElementById(`rng-wall-${id}`).value)
+    });
+
+    const updateGlobalLabels = (id, vals) => {
+        document.getElementById(`val-area-${id}`).innerText = vals.area;
+        document.getElementById(`val-pool-${id}`).innerText = vals.pool;
+        document.getElementById(`val-lobby-${id}`).innerText = vals.lobby;
+        document.getElementById(`val-wall-${id}`).innerText = vals.wall.toFixed(1);
+    };
+
+    const calcMetrics = (panelId) => {
+        const globals = getGlobalVals(panelId);
+        const outerRad = Math.sqrt(globals.area / Math.PI);
+        const poolRad = globals.pool / 2;
+        const innerLobbyRad = poolRad + globals.lobby;
+        const roomOuterRad = outerRad - globals.wall;
+        const depth = roomOuterRad - innerLobbyRad;
+        
+        const innerCircum = 2 * Math.PI * innerLobbyRad;
+        
+        let sumLockedWidth = 0;
+        let sumUnlockedTargets = 0;
+        const roomData = [];
+        
+        roomBlueprint.forEach(room => {
+            const slider = document.querySelector(`.room-slider-${panelId}[data-room="${room.id}"]`);
+            const isLocked = document.querySelector(`.lock-${panelId}[data-room="${room.id}"]`).checked;
+            const targetW = parseFloat(slider.value);
+            
+            document.getElementById(`val-${panelId}-${room.id}`).innerText = targetW.toFixed(1) + ' ft';
+
+            roomData.push({ ...room, targetW, isLocked, actualW: 0 });
+            
+            if (isLocked) sumLockedWidth += targetW;
+            else sumUnlockedTargets += targetW;
+        });
+
+        let availableCircum = innerCircum - sumLockedWidth;
+        let overload = false;
+
+        if (availableCircum < 0) {
+            overload = true;
+            const crushFactor = innerCircum / sumLockedWidth;
+            roomData.forEach(r => {
+                if (r.isLocked) r.actualW = r.targetW * crushFactor;
+                else r.actualW = 0.01; 
+            });
+        } else {
+            roomData.forEach(r => {
+                if (r.isLocked) {
+                    r.actualW = r.targetW;
+                } else {
+                    if (sumUnlockedTargets === 0) {
+                        r.actualW = availableCircum / roomData.filter(x => !x.isLocked).length;
+                    } else {
+                        r.actualW = (r.targetW / sumUnlockedTargets) * availableCircum;
+                    }
+                }
+            });
+        }
+
+        const poolArea = Math.PI * Math.pow(poolRad, 2);
+        const lobbyArea = Math.PI * Math.pow(innerLobbyRad, 2) - poolArea;
+        const totalRoomRingArea = Math.PI * Math.pow(roomOuterRad, 2) - Math.PI * Math.pow(innerLobbyRad, 2);
+
+        return { 
+            outerRad, roomOuterRad, poolRad, innerLobbyRad, depth, 
+            innerCircum, sumLockedWidth, overload, roomData,
+            poolArea, lobbyArea, totalRoomRingArea
+        };
+    };
+
+    const draw = (id, m) => {
+        const canvas = document.getElementById(`canvas${id}`);
+        const ctx = canvas.getContext('2d');
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const scale = (canvas.width * 0.40) / m.outerRad; 
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = '#f1ece1'; ctx.lineWidth = 0.5;
+        for(let g=0; g<canvas.width; g+=20) {
+            ctx.beginPath(); ctx.moveTo(g,0); ctx.lineTo(g,canvas.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0,g); ctx.lineTo(canvas.width,g); ctx.stroke();
+        }
+
+        ctx.beginPath(); ctx.arc(cx, cy, m.outerRad * scale, 0, 2*Math.PI);
+        ctx.fillStyle = '#3a322d'; ctx.fill();
+
+        ctx.beginPath(); ctx.arc(cx, cy, m.roomOuterRad * scale, 0, 2*Math.PI);
+        ctx.fillStyle = '#ffffff'; ctx.fill(); 
+        ctx.lineWidth = 1; ctx.strokeStyle = '#3a322d'; ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(cx, cy, m.innerLobbyRad * scale, 0, 2*Math.PI);
+        ctx.fillStyle = '#ede9e0'; ctx.fill(); ctx.stroke();
+
+        ctx.beginPath(); ctx.arc(cx, cy, m.poolRad * scale, 0, 2*Math.PI);
+        ctx.fillStyle = '#b2d2db'; ctx.fill(); 
+        ctx.lineWidth = 1.5; ctx.strokeStyle = '#2b4c59'; ctx.stroke();
+
+        if (m.overload) {
+            ctx.fillStyle = 'rgba(201, 74, 74, 0.2)';
+            ctx.beginPath(); ctx.arc(cx, cy, m.outerRad * scale, 0, 2*Math.PI); ctx.fill();
+        }
+
+        let currentAngle = -Math.PI / 2;
+
+        m.roomData.forEach((room) => {
+            const angleSpan = room.actualW / m.innerLobbyRad; 
+            const nextAngle = currentAngle + angleSpan;
+            const midAngle = currentAngle + (angleSpan / 2);
+            
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(currentAngle) * m.innerLobbyRad * scale, cy + Math.sin(currentAngle) * m.innerLobbyRad * scale);
+            ctx.lineTo(cx + Math.cos(currentAngle) * m.roomOuterRad * scale, cy + Math.sin(currentAngle) * m.roomOuterRad * scale);
+            ctx.lineWidth = 2.5; ctx.strokeStyle = '#52473f'; ctx.stroke();
+
+            const doorWidthAngle = Math.min(3 / m.innerLobbyRad, angleSpan * 0.8); 
+            ctx.beginPath();
+            ctx.arc(cx, cy, m.innerLobbyRad * scale, midAngle - (doorWidthAngle/2), midAngle + (doorWidthAngle/2));
+            ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(midAngle - (doorWidthAngle/2)) * m.innerLobbyRad * scale, 
+                    cy + Math.sin(midAngle - (doorWidthAngle/2)) * m.innerLobbyRad * scale, 
+                    3 * scale, midAngle, midAngle + Math.PI/2);
+            ctx.lineWidth = 0.8; ctx.strokeStyle = '#3a322d'; ctx.stroke();
+
+            const actualArea = (angleSpan / (2 * Math.PI)) * m.totalRoomRingArea;
+
+            const textRadius = m.innerLobbyRad + (m.depth / 2);
+            const txtX = cx + Math.cos(midAngle) * textRadius * scale;
+            const txtY = cy + Math.sin(midAngle) * textRadius * scale;
+
+            ctx.save();
+            ctx.translate(txtX, txtY);
+            let rot = midAngle + Math.PI / 2;
+            if (midAngle > 0 && midAngle < Math.PI) rot -= Math.PI;
+            ctx.rotate(rot);
+            
+            ctx.fillStyle = room.isLocked ? '#c94a4a' : '#000000';
+            ctx.font = 'bold 9px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(room.name + (room.isLocked ? " 🔒" : ""), 0, -8);
+            
+            ctx.fillStyle = '#2b4c59';
+            ctx.font = 'bold 9px Arial';
+            ctx.fillText(`${room.actualW.toFixed(1)}'W x ${m.depth.toFixed(1)}'L`, 0, 4);
+            
+            ctx.fillStyle = '#666';
+            ctx.font = '8px monospace';
+            ctx.fillText(`${actualArea.toFixed(0)} sqft`, 0, 14);
+            ctx.restore();
+
+            currentAngle = nextAngle;
+        });
+
+        ctx.save();
+        ctx.translate(canvas.width - 30, canvas.height - 40);
+        ctx.beginPath();
+        ctx.moveTo(0, -15); ctx.lineTo(8, 5); ctx.lineTo(0, 0); ctx.lineTo(-8, 5); ctx.closePath();
+        ctx.fillStyle = '#000'; ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, 12, 0, 2*Math.PI); ctx.lineWidth = 1; ctx.strokeStyle = '#000'; ctx.stroke();
+        ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('N', 0, -20);
+        ctx.restore();
+    };
+
+    const updatePanel = (id) => {
+        const globals = getGlobalVals(id);
+        updateGlobalLabels(id, globals);
+        const m = calcMetrics(id);
+        
+        const rep = document.getElementById(`report-${id}`);
+        let analysisText = "";
+        let isPass = true;
+
+        if (m.depth < MIN_DEPTH) {
+            isPass = false;
+            analysisText += `<span class="danger-text">❌ Depth Failure:</span> Room length (${m.depth.toFixed(1)}ft) is below 16ft. Layout is highly cramped.<br>`;
+        } else {
+            analysisText += `<span class="success-text">✅ Depth Check:</span> Rooms have excellent depth (${m.depth.toFixed(1)}ft).<br>`;
+        }
+
+        if (m.overload) {
+            isPass = false;
+            analysisText += `<span class="danger-text">❌ Space Exhausted (Critical Squeeze):</span> Locked rooms demand more space than the circle provides. System is forcefully crushing the layout. Increase Total Area or shrink Pool.<br>`;
+        } else {
+            const unlockedAvailable = m.innerCircum - m.sumLockedWidth;
+            analysisText += `<span class="success-text">✅ Squeeze Engine:</span> Layout is balanced. Unlocked rooms are distributing the remaining ${unlockedAvailable.toFixed(1)}ft of internal arc.<br>`;
+        }
+
+        rep.className = isPass ? 'report success' : 'report danger';
+        
+        rep.innerHTML = `
+            <h4>Dynamic Analysis Board</h4>
+            ${analysisText}
+            <div class="report-grid">
+                <div><strong>Available Inner Ring</strong><span>${m.innerCircum.toFixed(1)} ft</span></div>
+                <div><strong>Space Locked</strong><span>${m.sumLockedWidth.toFixed(1)} ft</span></div>
+                <div><strong>Total Room Area</strong><span>${m.totalRoomRingArea.toFixed(0)} sq ft</span></div>
+                <div><strong>Depth (L)</strong><span>${m.depth.toFixed(1)} ft</span></div>
+            </div>
+        `;
+
+        return { valid: isPass, depth: m.depth, overload: m.overload };
+    };
+
+    const render = () => {
+        const resA = updatePanel('A');
+        const mstrA = calcMetrics('A');
+        draw('A', mstrA);
+
+        const banner = document.getElementById('winnerBanner');
+        banner.classList.remove('active');
+
+        if (isCompare) {
+            const resB = updatePanel('B');
+            const mstrB = calcMetrics('B');
+            draw('B', mstrB);
+
+            banner.classList.add('active');
+            if (resA.valid && !resB.valid) {
+                banner.innerText = "🏆 Design A elegantly manages the locked space constraints";
+                banner.style.background = "var(--success)";
+            } else if (!resA.valid && resB.valid) {
+                banner.innerText = "🏆 Design B elegantly manages the locked space constraints";
+                banner.style.background = "var(--success)";
+            } else if (!resA.valid && !resB.valid) {
+                banner.innerText = "❌ Both designs suffer from Critical Squeeze or Depth Failure.";
+                banner.style.background = "var(--danger)";
+            } else {
+                if (resA.depth > resB.depth) {
+                    banner.innerText = `🏆 Design A offers superior architectural depth (${resA.depth.toFixed(1)}ft vs ${resB.depth.toFixed(1)}ft)`;
+                    banner.style.background = "var(--success)";
+                } else if (resB.depth > resA.depth) {
+                    banner.innerText = `🏆 Design B offers superior architectural depth (${resB.depth.toFixed(1)}ft vs ${resA.depth.toFixed(1)}ft)`;
+                    banner.style.background = "var(--success)";
+                } else {
+                    banner.innerText = "⚖️ Both custom configurations are structurally sound.";
+                    banner.style.background = "var(--text-main)";
+                }
+            }
+        }
+    };
+
+    document.addEventListener('input', (e) => {
+        if(e.target.tagName === 'INPUT') render();
+    });
+
+    window.addEventListener('resize', render); // Re-draw on screen rotation
+
+    render();
+</script>
+</body>
+</html>
